@@ -14,19 +14,115 @@ import {
 } from "recharts";
 
 const COLORS = ["#d9ef8b", "#111827", "#f1c75b", "#8bc34a", "#67aeb7"];
+const KPI_STYLES = {
+  lime: {
+    card: "border-t-lime-400 from-white to-lime-50/80",
+    icon: "bg-lime-100 text-lime-800",
+    value: "text-gray-950",
+    glow: "bg-lime-200/50",
+  },
+  slate: {
+    card: "border-t-slate-400 from-white to-slate-50",
+    icon: "bg-slate-100 text-slate-700",
+    value: "text-gray-950",
+    glow: "bg-slate-200/60",
+  },
+  amber: {
+    card: "border-t-amber-400 from-white to-amber-50/80",
+    icon: "bg-amber-100 text-amber-700",
+    value: "text-amber-700",
+    glow: "bg-amber-200/50",
+  },
+  red: {
+    card: "border-t-red-400 from-white to-red-50/80",
+    icon: "bg-red-100 text-red-700",
+    value: "text-red-700",
+    glow: "bg-red-200/50",
+  },
+  blue: {
+    card: "border-t-blue-400 from-white to-blue-50/80",
+    icon: "bg-lime-100 text-lime-800 ring-lime-300",
+    value: "text-blue-700",
+    glow: "bg-blue-200/50",
+  },
+};
+
+const KPI_ICONS = {
+  products: (
+    <>
+      <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+      <path d="m3 8 9 5 9-5M3 8v9l9 5 9-5V8M12 13v9" />
+    </>
+  ),
+  stock: (
+    <>
+      <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+      <path d="m3 8 9 5 9-5M3 8v9l9 5 9-5V8" />
+      <path d="M7 10.2v5.3M17 10.2v5.3" />
+    </>
+  ),
+  sales: (
+    <>
+      <path d="M4 19V5M4 19h17" />
+      <path d="m7 15 4-4 3 2 6-7" />
+      <path d="M16 6h4v4" />
+    </>
+  ),
+  value: (
+    <>
+      <path d="M12 2v20M17 6.5c-.7-1-2.2-1.5-4-1.5-2.2 0-4 1.1-4 2.8 0 4.1 8 1.9 8 6.3 0 1.8-1.8 3.1-4.2 3.1-1.8 0-3.5-.6-4.5-1.8" />
+    </>
+  ),
+  low: (
+    <>
+      <path d="M10.3 3.9 2.6 17.2a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+      <path d="M12 9v4M12 17h.01" />
+    </>
+  ),
+  out: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m9 9 6 6M15 9l-6 6" />
+    </>
+  ),
+  purchases: (
+    <>
+      <path d="M3 7h11v11H3zM14 11h4l3 3v4h-7z" />
+      <circle cx="7.5" cy="18.5" r="1.5" />
+      <circle cx="17.5" cy="18.5" r="1.5" />
+    </>
+  ),
+  pending: (
+    <>
+      <path d="M7 3h10v4H7zM6 5H4v16h16V5h-2" />
+      <path d="M8 12h8M8 16h6" />
+    </>
+  ),
+};
+
 const money = (value) =>
   `GHS ${Number(value || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
 const number = (value) => Number(value || 0).toLocaleString();
 
-function Kpi({ label, value, note, tone = "text-gray-900", icon }) {
+function Kpi({ label, value, note, tone, icon, variant = "slate" }) {
+  const style = KPI_STYLES[variant] || KPI_STYLES.slate;
+
   return (
-    <div className="card min-w-0 p-4">
-      <div className="flex items-start justify-between gap-2">
+    <article
+      className={`card relative min-w-0 overflow-hidden border-t-2 bg-gradient-to-br p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-md ${style.card}`}
+    >
+      <span
+        className={`pointer-events-none absolute -right-7 -top-8 h-24 w-24 rounded-full blur-2xl ${style.glow}`}
+        aria-hidden="true"
+      />
+      <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="truncate text-xs font-medium text-gray-500">
             {label}
           </div>
-          <div className={`mt-2 truncate text-xl font-bold ${tone}`}>
+          <div
+            className={`mt-2 truncate text-2xl font-bold tracking-tight ${tone || style.value}`}
+          >
             {value}
           </div>
           {note && (
@@ -35,11 +131,29 @@ function Kpi({ label, value, note, tone = "text-gray-900", icon }) {
             </div>
           )}
         </div>
-        <span className="rounded-md bg-gray-50 px-2 py-1 text-xs text-gray-400">
-          {icon}
+        <span
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl shadow-sm ring-1 ring-black/[0.03] ${style.icon}`}
+          aria-hidden="true"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-5 w-5"
+          >
+            {KPI_ICONS[icon]}
+          </svg>
         </span>
       </div>
-    </div>
+      <div className="relative mt-4 h-1 overflow-hidden rounded-full bg-gray-900/[0.04]">
+        <span
+          className={`block h-full w-1/3 rounded-full ${variant === "amber" ? "bg-amber-400" : variant === "red" ? "bg-red-400" : variant === "blue" ? "bg-blue-400" : variant === "lime" ? "bg-lime-500" : "bg-slate-400"}`}
+        />
+      </div>
+    </article>
   );
 }
 
@@ -160,14 +274,18 @@ export default function Dashboard() {
             Today, stock and warehouse activity
           </p>
         </div>
-        <div className="relative w-full sm:w-64">
-          <input
-            className="input pl-8"
-            placeholder="Search item, order, SKU..."
-          />
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+        <div className="flex w-full overflow-hidden rounded-md border border-gray-300 bg-white shadow-sm sm:w-64">
+          <span
+            className="flex w-10 shrink-0 items-center justify-center border-r border-gray-200 bg-gray-50 text-base text-gray-500"
+            aria-hidden="true"
+          >
             ⌕
           </span>
+          <input
+            className="min-w-0 flex-1 border-0 px-3 py-1 text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-brand-500"
+            placeholder="Search products, orders or SKU..."
+            aria-label="Search products, orders or SKU"
+          />
         </div>
       </div>
 
@@ -176,25 +294,29 @@ export default function Dashboard() {
           label="Total Products"
           value={number(summary?.totalProducts)}
           note="Active products"
-          icon="▦"
+          icon="products"
+          variant="lime"
         />
         <Kpi
           label="Available Stock Units"
           value={number(summary?.totalStockUnits)}
           note="Across warehouses"
-          icon="↗"
+          icon="stock"
+          variant="blue"
         />
         <Kpi
           label="Today's Sales Revenue"
           value={money(summary?.todaysSales)}
           note={`${number(summary?.todaysSalesCount)} sales today`}
-          icon="GH"
+          icon="sales"
+          variant="lime"
         />
         <Kpi
           label="Total Inventory Value"
           value={money(summary?.inventoryValue)}
           note="Valuation at cost"
-          icon="◇"
+          icon="value"
+          variant="slate"
         />
       </div>
 
@@ -203,22 +325,31 @@ export default function Dashboard() {
           label="Low Stock Items"
           value={number(summary?.lowStockItems)}
           note="Needs attention"
+          icon="low"
+          variant="amber"
           tone="text-amber-600"
         />
         <Kpi
           label="Out of Stock"
           value={number(summary?.outOfStockItems)}
+          note="Items unavailable"
+          icon="out"
+          variant="red"
           tone="text-red-600"
         />
         <Kpi
           label="Today's Purchases"
           value={number(summary?.todaysPurchases)}
           note="Confirmed receipts"
+          icon="purchases"
+          variant="blue"
         />
         <Kpi
           label="Pending POs"
           value={number(summary?.pendingPurchaseOrders)}
           note="Awaiting processing"
+          icon="pending"
+          variant="blue"
           tone="text-blue-600"
         />
       </div>

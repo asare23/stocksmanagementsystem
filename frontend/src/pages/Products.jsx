@@ -168,16 +168,19 @@ export default function Products() {
 
       <div className="card overflow-hidden">
         <div className="flex flex-col gap-3 border-b border-gray-100 p-4 xl:flex-row xl:items-center xl:justify-between">
-          <div className="relative w-full xl:max-w-md">
+          <div className="flex w-full overflow-hidden rounded-md border border-gray-300 bg-white shadow-sm xl:max-w-md">
+            <span
+              className="flex w-10 shrink-0 items-center justify-center border-r border-gray-200 bg-gray-50 text-base text-gray-500"
+              aria-hidden="true"
+            >
+              ⌕
+            </span>
             <input
-              className="input pl-9"
+              className="min-w-0 flex-1 border-0 px-3 py-2 text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-brand-500"
               placeholder="Search name, SKU or barcode"
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-              ⌕
-            </span>
           </div>
           <div className="grid grid-cols-2 gap-2 sm:flex">
             <select
